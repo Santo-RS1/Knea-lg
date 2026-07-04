@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reaksa - Fun Multi-Tool App</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom Keyframe Animations for Fishing Page */
+        @keyframes rodWiggle {
+            0%, 100% { transform: rotate(0deg); }
+            15% { transform: rotate(-8deg); }
+            30% { transform: rotate(6deg); }
+            45% { transform: rotate(-6deg); }
+            60% { transform: rotate(4deg); }
+            75% { transform: rotate(-3deg); }
+        }
+        @keyframes rippleEffect {
+            0% { transform: scale(0.6); opacity: 1; border-width: 4px; }
+            100% { transform: scale(2.2); opacity: 0; border-width: 1px; }
+        }
+        @keyframes catchReelUp {
+            0% { transform: translateY(150px) scale(0.2); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .animate-rod-wiggle { animation: rodWiggle 2.2s ease-in-out infinite; transform-origin: bottom right; }
+        .animate-ripple { animation: rippleEffect 1.8s ease-out infinite; }
+        .animate-catch-up { animation: catchReelUp 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    </style>
+</head>
+<body class="bg-slate-950 text-white min-h-screen flex flex-col font-sans selection:bg-teal-500 selection:text-slate-950">
+
+    <!-- Navbar Navigation Area -->
+    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50 px-6 py-4 shadow-xl">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-tr from-teal-400 to-indigo-600 p-2 rounded-xl text-xl font-bold">✨</div>
+                <div>
+                    <h1 class="text-2xl font-black tracking-wider bg-gradient-to-r from-teal-400 via-cyan-400 to-indigo-500 bg-clip-text text-transparent">
+                        REAKSA
+                    </h1>
+                </div>
+            </div>
+            
+            <!-- Global Page Menu Switcher Layout -->
+            <nav class="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+                <button onclick="switchTab('picker-wheel-tab')" id="btn-picker-wheel-tab" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold transition-all bg-gradient-to-r from-teal-500 to-cyan-500 text-slate-950 shadow-md">
+                    🎡 Picker Wheel
+                </button>
+                <button onclick="switchTab('fishing-tab')" id="btn-fishing-tab" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition-all">
+                    🎣 Fishing
+                </button>
+                <button onclick="switchTab('ai-tab')" id="btn-ai-tab" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition-all">
+                    🧠 Klet Jet AI
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- App Dynamic Pages Framework -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6">
+
+        <!-- ================= PAGE 1: PICKER WHEEL ================= -->
+        <section id="picker-wheel-tab" class="tab-content grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col">
+                <h2 class="text-lg font-bold text-teal-400 mb-2">📋 Enter Wheel Names</h2>
+                <textarea id="wheelInput" class="w-full flex-1 min-h-[250px] bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:outline-none focus:border-teal-500 font-mono resize-none" placeholder="Enter one name per line...&#10;Alice&#10;Bob&#10;Charlie&#10;David"></textarea>
+                <button onclick="syncWheel()" class="mt-4 w-full py-2.5 bg-slate-800 hover:bg-slate-700 rounded-xl font-bold text-sm transition active:scale-95">🔄 Update Wheel</button>
+            </div>
+            <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col items-center justify-center min-h-[450px] relative">
+                <div class="relative w-full max-w-[360px] aspect-ratio-1 flex items-center justify-center">
+                    <div class="absolute right-[-10px] top-1/2 -translate-y-1/2 w-0 h-0 border-t-[15px] border-t-transparent border-b-[15px] border-b-transparent border-right-[25px] border-right-rose-500 z-20"></div>
+                    <canvas id="wheelCanvas" width="400" height="400" class="w-full h-full rounded-full shadow-2xl border-4 border-slate-800"></canvas>
+                </div>
+                <button onclick="spinWheel()" id="spinBtn" class="mt-6 px-10 py-4 bg-gradient-to-r from-teal-400 to-cyan-500 text-slate-950 text-xl font-black rounded-xl shadow-lg hover:brightness-110 active:scale-95 transition">SPIN WHEEL</button>
+            </div>
+        </section>
+
+        <!-- ================= PAGE 2: FISHING ================= -->
+        <section id="fishing-tab" class="tab-content hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col">
+                <h2 class="text-lg font-bold text-cyan-400 mb-2">🐟 Populate the Pond</h2>
+                <textarea id="fishingInput" class="w-full flex-1 min-h-[250px] bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:outline-none focus:border-cyan-500 font-mono resize-none" placeholder="Add names for fish...&#10;Nemo&#10;Goldie&#10;Sharky"></textarea>
+            </div>
+            <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col items-center justify-between min-h-[500px] overflow-hidden relative">
+                <div class="text-center bg-slate-950/80 px-4 py-1.5 border border-slate-800 rounded-full text-xs font-semibold tracking-wide text-slate-400" id="fishStatus">Ready to Cast</div>
+                
+                <div class="relative flex flex-col items-center justify-center w-full flex-1">
+                    <!-- Fishing Rod Asset Group -->
+                    <div id="rodContainer" class="absolute top-4 left-1/4 w-32 h-32 pointer-events-none z-10">
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <path d="M90 90 C 70 50, 40 20, 10 30" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />
+                            <line x1="10" y1="30" x2="10" y2="120" stroke="#cbd5e1" stroke-width="0.8" stroke-dasharray="2,2" />
+                        </svg>
+                    </div>
+
+                    <!-- Water Body Stage -->
+                    <div class="relative w-[300px] sm:w-[440px] h-[100px] mt-24">
+                        <div class="absolute inset-0 bg-gradient-to-b from-cyan-500 to-blue-700 rounded-[100%] border-4 border-slate-700 shadow-inner overflow-hidden">
+                            <div class="absolute inset-[20%] border border-cyan-300/30 rounded-[100%] animate-pulse"></div>
+                        </div>
+                        <div id="fishRipple" class="absolute inset-0 border border-cyan-300 rounded-[100%] opacity-0 pointer-events-none"></div>
+                    </div>
+
+                    <!-- Fish Catch Alert Asset Frame -->
+                    <div id="fishCatchDisplay" class="absolute bottom-16 pointer-events-none z-20 flex flex-col items-center scale-0 opacity-0 transition-all duration-300">
+                        <div class="bg-amber-400 text-slate-900 text-xs font-extrabold px-3 py-1 rounded-full shadow-md mb-2 animate-bounce">🎣 Dynamic Catch!</div>
+                        <div class="bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-black text-2xl px-6 py-3 rounded-2xl border-2 border-white shadow-xl max-w-[200px] truncate" id="caughtFishName">Fish</div>
+                    </div>
+                </div>
+
+                <button onclick="startFishing()" id="castBtn" class="bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-extrabold px-8 py-3.5 rounded-xl shadow-lg active:scale-95 transition">Cast Fishing Line!</button>
+            </div>
+        </section>
+
+        <!-- ================= PAGE 3: KLET JET AI ================= -->
+        <section id="ai-tab" class="tab-content hidden max-w-3xl mx-auto bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl flex flex-col h-[75vh]">
+            <!-- Top Persona Header -->
+            <div class="bg-slate-950 p-4 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-xl">🤖</div>
+                    <div>
+                        <h2 class="font-black text-md text-indigo-400">Klet Jet AI</h2>
+                        <p class="text-xs text-slate-400">Status: Chillaxing & ready to help 🤙</p>
+                    </div>
+                </div>
+                <span class="bg-indigo-500/10 text-indigo-300 text-[10px] font-mono px-2.5 py-1 rounded-full border border-indigo-500/20">GenZ Mode Active</span>
+            </div>
+
+            <!-- Scrollable Message Canvas -->
+            <div id="chatBox" class="flex-1 p-4 overflow-y-auto space-y-4">
+                <div class="flex gap-3 max-w-[85%]">
+                    <div class="w-8 h-8 rounded-full bg-slate-800 shrink-0 flex items-center justify-center text-sm">🤖</div>
+                    <div class="bg-slate-950 border border-slate-800 px-4 py-2.5 rounded-2xl rounded-tl-none text-sm text-slate-200">
+                        Yo! Welcome to <span class="text-indigo-400 font-bold">Klet Jet AI</span>. I'm literally down to talk about anything. Drop your queries or pass me any file/PDF/PowerPoint, and I'll break it down for u. Let's cook! 🔥
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic File Attachment Preview Status Banner -->
+            <div id="filePreviewBar" class="hidden px-4 py-2 bg-indigo-950/40 border-t border-slate-800 flex items-center justify-between text-xs text-indigo-300">
+                <div class="flex items-center gap-2 truncate">
+                    <span>📎 Attached:</span>
+                    <span id="fileNameDisplay" class="font-bold truncate">document.pdf</span>
+                </div>
+                <button onclick="removeAttachedFile()" class="text-rose-400 font-bold hover:underline">Remove</button>
+            </div>
+
+            <!-- Messaging Input Action Panel -->
+            <div class="p-3 bg-slate-950 border-t border-slate-800 flex items-center gap-2">
+                <label class="p-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-xl cursor-pointer text-sm shrink-0 transition" title="Upload PDF, PPT, etc.">
+                    📁
+                    <input type="file" id="aiFileInput" class="hidden" onchange="handleFileAttachment(this)">
+                </label>
+                <input type="text" id="aiInput" onkeydown="if(event.key==='Enter') sendAiMessage()" class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="Ask me literally anything...">
+                <button onclick="sendAiMessage()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition">Send</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Global App Systems Script Container -->
+    <script>
+        // System Tab Switcher Mechanics
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition-all";
+            });
+            
+            const colors = { 'picker-wheel-tab': 'from-teal-500 to-cyan-500', 'fishing-tab': 'from-cyan-500 to-blue-500', 'ai-tab': 'from-indigo-500 to-purple-500' };
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.className = `tab-btn px-4 py-2 rounded-lg text-sm font-bold transition-all bg-gradient-to-r ${colors[tabId]} text-slate-950 shadow-md`;
+            
+            if(tabId === 'picker-wheel-tab') drawWheel();
+        }
+
+        // ================= PAGE 1 ENGINE: PICKER WHEEL =================
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        let wheelNames = ["Alice", "Bob", "Charlie", "David", "Eva", "Frank"];
+        let currentAngle = 0;
+        let isSpinning = false;
+        document.getElementById('wheelInput').value = wheelNames.join('\n');
+
+        function syncWheel() {
+            const txt = document.getElementById('wheelInput').value.trim();
+            wheelNames = txt ? txt.split('\n').map(n => n.trim()).filter(n => n) : [];
+            drawWheel();
+        }
+
+        function drawWheel() {
+            const total = wheelNames.length;
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = centerX - 10;
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+
+            if(total === 0) {
+                ctx.fillStyle = '#475569';
+                ctx.font = '16px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Pond/Wheel is empty!', centerX, centerY);
+                return;
+            }
+
+            const arcSize = (Math.PI * 2) / total;
+            const colors = ['#2dd4bf', '#38bdf8', '#818cf8', '#fb7185', '#fbbf24', '#c084fc'];
+
+            for(let i=0; i<total; i++) {
+                const angle = currentAngle + (i * arcSize);
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, angle, angle + arcSize);
+                ctx.closePath();
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.fill();
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Draw Text inside sector
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(angle + arcSize/2);
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 14px sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(wheelNames[i].substring(0,12), radius - 20, 4);
+                ctx.restore();
+            }
+        }
+
+        function spinWheel() {
+            if(isSpinning || wheelNames.length === 0) return;
+            isSpinning = true;
+            let velocity = Math.random() * 0.4 + 0.3;
+            
+            function animate() {
+                if (velocity > 0.002) {
+                    currentAngle += velocity;
+                    velocity *= 0.98; // Friction factor
+                    drawWheel();
+                    requestAnimationFrame(animate);
+                } else {
+                    isSpinning = false;
+                    // Calculate landed entry
+                    const total = wheelNames.length;
+                    const arcSize = (Math.PI * 2) / total;
+                    let normAngle = currentAngle % (Math.PI * 2);
+                    if (normAngle < 0) normAngle += (Math.PI * 2);
+                    let index = Math.floor((Math.PI * 2 - normAngle) / arcSize) % total;
+                    alert(`🎉 Landed on: ${wheelNames[index]}`);
+                }
+            }
+            animate();
+        }
+
+        // ================= PAGE 2 ENGINE: FISHING =================
+        let poolNames = ["Golden Salmon", "Cyber Trout", "Neon Bass", "Robo Catfish"];
+        document.getElementById('fishingInput').value = poolNames.join('\n');
+        let isFishingActive = false;
+
+        function startFishing() {
+            if (isFishingActive) return;
+            
+            // Re-sync names list from left setup canvas field
+            const txt = document.getElementById('fishingInput').value.trim();
+            poolNames = txt ? txt.split('\n').map(n => n.trim()).filter(n => n) : [];
+
+            if (poolNames.length === 0) {
+                alert("Please add some fish names first!");
+                return;
+            }
+
+            isFishingActive = true;
+            const status = document.getElementById('fishStatus');
+            const rod = document.getElementById('rodContainer');
+            const ripple = document.getElementById('fishRipple');
+            const catchBox = document.getElementById('fishCatchDisplay');
+
+            catchBox.className = "absolute bottom-16 pointer-events-none z-20 flex flex-col items-center scale-0 opacity-0 transition-all duration-300";
+            status.innerText = "Casting Line... 🧵";
+            rod.classList.add('animate-rod-wiggle');
+            
+            // Trigger water wave impact splash cycle
+            setTimeout(() => {
+                status.innerText = "Waiting for a bite... 👀";
+                ripple.classList.add('animate-ripple');
+            }, 800);
+
+            // Reeling logic resolution sequence
+            setTimeout(() => {
+                status.innerText = "Something's biting! Reeling Up! 🎣";
+                ripple.classList.remove('animate-ripple');
+            }, 2500);
+
+            setTimeout(() => {
+                const randomFish = poolNames[Math.floor(Math.random() * poolNames.length)];
+                document.getElementById('caughtFishName').innerText = randomFish;
+                
+                status.innerText = `Caught a fish!`;
+                rod.classList.remove('animate-rod-wiggle');
+                
+                catchBox.className = "absolute bottom-16 pointer-events-none z-20 flex flex-col items-center animate-catch-up";
+                isFishingActive = false;
+            }, 4000);
+        }
+
+        // ================= PAGE 3 ENGINE: KLET JET AI =================
+        let currentAttachedFile = null;
+
+        const genZResponses = [
+            "No cap, that's wild. Let me look into it fr fr. 💀",
+            "That's a massive W query. Basically, it's like this: ",
+            "Valid question tbh. Here's the tea on that: ",
+            "I'm literally so glad you asked. Lowkey, here is your answer: ",
+            "Bruh, that's deep. Let's break it down together standard style: ",
+            "Main character energy right there. Here is the blueprint: "
+        ];
+
+        function handleFileAttachment(input) {
+            if(input.files && input.files[0]) {
+                currentAttachedFile = input.files[0];
+                document.getElementById('fileNameDisplay').innerText = currentAttachedFile.name;
+                document.getElementById('filePreviewBar').classList.remove('hidden');
+            }
+        }
+
+        function removeAttachedFile() {
+            currentAttachedFile = null;
+            document.getElementById('aiFileInput').value = "";
+            document.getElementById('filePreviewBar').classList.add('hidden');
+        }
+
+        function sendAiMessage() {
+            const inputEl = document.getElementById('aiInput');
+            const queryText = inputEl.value.trim();
+            if(!queryText && !currentAttachedFile) return;
+
+            const chatBox = document.getElementById('chatBox');
+            
+            // 1. Build Client User Chat Node Bubble
+            let userContentHtml = ``;
+            if(queryText) userContentHtml += `<div>${queryText}</div>`;
+            if(currentAttachedFile) {
+                userContentHtml += `<div class="mt-1 text-xs text-indigo-300 font-mono bg-indigo-950/50 p-1.5 rounded border border-indigo-800/40">📄 File Attached: ${currentAttachedFile.name}</div>`;
+            }
+
+            const userBubble = document.createElement('div');
+            userBubble.className = "flex gap-3 max-w-[85%] ml-auto justify-end";
+            userBubble.innerHTML = `
+                <div class="bg-indigo-600 text-white px-4 py-2.5 rounded-2xl rounded-tr-none text-sm shadow-md">
+                    ${userContentHtml}
+                </div>
+                <div class="w-8 h-8 rounded-full bg-indigo-500 shrink-0 flex items-center justify-center text-sm font-bold text-slate-950">U</div>
+            `;
+            chatBox.appendChild(userBubble);
+            inputEl.value = "";
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // Save variables for AI context before resetting file attachments panel
+            const fileUsed = currentAttachedFile;
+            removeAttachedFile();
+
+            // 2. Mock AI typing processing turnaround
+            setTimeout(() => {
+                let prefix = genZResponses[Math.floor(Math.random() * genZResponses.length)];
+                let aiTextResponse = "";
+
+                if(fileUsed) {
+                    aiTextResponse = `${prefix} I just processed your file **"${fileUsed.name}"**! Lowkey, it contains pure fire information, data analysis, and answers exactly what you're tracking. Let me know if you want me to write an essay about it! 💅`;
+                } else {
+                    aiTextResponse = `${prefix} You asked about "${queryText}". Basically, that's super chill, highly understood, and facts. Let me know what else we are cooking up today! 🚀`;
+                }
+
+                const aiBubble = document.createElement('div');
+                aiBubble.className = "flex gap-3 max-w-[85%]";
+                aiBubble.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-slate-800 shrink-0 flex items-center justify-center text-sm">🤖</div>
+                    <div class="bg-slate-950 border border-slate-800 px-4 py-2.5 rounded-2xl rounded-tl-none text-sm text-slate-200">
+                        ${aiTextResponse}
+                    </div>
+                `;
+                chatBox.appendChild(aiBubble);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 1000);
+        }
+
+        // Initialize First Canvas Draw View State Configuration Setup
+        window.onload = () => { drawWheel(); };
+    </script>
+</body>
+</html>
